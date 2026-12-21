@@ -12,6 +12,17 @@ Tradução experimental do primeiro The Conveni para PlayStation, edição japon
 3. Aplique [o patch PPF3](Patches/The-Conveni-PTBR.ppf) uma única vez ao BIN de uma cópia limpa. Mantenha o nome indicado no CUE.
 4. Abra o CUE no emulador e inicie do zero. O subtítulo deve mostrar “DOMINE A CIDADE!”. O jogo informa que precisa de 14 blocos livres para salvar.
 
+## Editor gráfico para Windows
+
+Baixe o projeto completo e extraia os arquivos. Abra **TheConveniTradutor.exe** na pasta principal, ao lado de Ferramentas e Textos. Não é preciso instalar Python para usar o executável. Para executar pelo código-fonte, use Python 3.11 com Tkinter e rode `python Ferramentas/editor.py`.
+
+1. Escolha uma seção ou pressione Ctrl+F. A busca ignora acentos e aceita números de registro.
+2. Edite o trecho. O editor converte letras para maiúsculas. Mantenha os espaços de alinhamento, as quebras de linha e códigos como `{4004}1`. A prévia usa a fonte do BIN quando disponível e é aproximada. O símbolo ◆ representa um código, cujo valor no jogo pode ocupar mais espaço.
+3. Use Ctrl+S para gravar. Cada arquivo alterado ganha uma cópia em Backups. Para restaurar uma versão anterior, feche o editor e copie o JSON desejado de Backups para Textos. O botão Reverter edição descarta o que ainda não foi salvo.
+4. Para gerar, coloque um único BIN original e seu CUE de mesmo nome na pasta ROM. Feche a imagem no emulador e clique em **Gerar e verificar BIN, CUE e PPF**. A geração substitui os arquivos de saída em Edicoes e Patches. O registro fica em Edicoes/compilacao.txt.
+
+São 462 mensagens, 171 trechos do executável e 3 textos gráficos. A seção gráfica permite editar o subtítulo, a chamada para iniciar e a placa de vaga. O logotipo e a arte da falência continuam definidos no compilador. A validação de espaço considera textos repetidos e os seis menus compartilhados. Confirme o resultado na tela do jogo.
+
 ## Como recompilar
 
 Com Python 3.11, coloque o BIN e o CUE originais, com o mesmo nome base, em ROM e execute `python Ferramentas/compilar.py`. A saída fica em Edicoes e o patch em Patches. O compilador recalcula EDC/ECC e verifica se a aplicação do patch reconstrói a edição byte por byte.

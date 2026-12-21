@@ -1,9 +1,13 @@
 from pathlib import Path
 import struct,json,hashlib,shutil
-r=Path(__file__).resolve().parents[1]
+import sys
+r=Path(sys.executable).parent if getattr(sys,'frozen',False) else Path(__file__).resolve().parents[1]
 if not __debug__:raise RuntimeError("Use Python sem -O para manter as verificações")
 for folder in ('Edicoes','Patches'):(r/folder).mkdir(exist_ok=True)
-f=next((r/'ROM').glob('*.bin')).open('rb')
+bins=list((r/'ROM').glob('*.bin'))
+if len(bins)!=1 or not bins[0].with_suffix('.cue').exists():
+ raise ValueError('Coloque um único BIN japonês e o CUE de mesmo nome na pasta ROM.')
+f=bins[0].open('rb')
 def read(l,n):
  f.seek(l*2352)
  return b''.join(f.read(2352)[24:2072] for _ in range((n+2047)//2048))[:n]
@@ -22,7 +26,7 @@ a=get('/SLPS_007.82')
 m=get('/DAT/MSG00.OBJ')
 
 src=Path(f.name)
-assert hashlib.sha256(src.read_bytes()).hexdigest()=='8d8eda789c5a2fe892a4722719b0466dd7d126eed6cd99ad05a807d81b57d1c1'
+if hashlib.sha256(src.read_bytes()).hexdigest()!='8d8eda789c5a2fe892a4722719b0466dd7d126eed6cd99ad05a807d81b57d1c1':raise ValueError('O BIN não corresponde à edição japonesa SLPS-00782.')
 ptr=list(struct.unpack_from('<502I',m))+[len(m)]
 codes={v:k for k,v in enumerate('0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ')}
 codes.update({'¥':36,'%':37,'.':38,'[':48,']':49,'+':60,' ':61,'?':45,'-':46,'/':41,':':43,'*':651,'|':16386,'!':40})
@@ -94,7 +98,9 @@ for c,n in accent.items():
   pos=offset+((n-336)//21*16+j)*128+n%21*6
   extra[pos:pos+6]=row
 title,base=texture('TITL0')
+art=json.loads((r/'Textos/graficos.json').read_text('utf8'))
 def label(t,x,y,w,h,fg,bg,title=title,base=base):
+ assert 0<len(t)*8<=w and all(c in codes and codes[c]<62 for c in t),t
  for dy in range(h):
   pos=base+(y+dy)*256+x
   title[pos:pos+w]=bytes([bg])*w
@@ -103,8 +109,8 @@ def label(t,x,y,w,h,fg,bg,title=title,base=base):
    for dx in range(7):
     if row[dx//2]>>(4*(dx%2))&15:
      title[base+(y+(h-8)//2+dy)*256+x+(w-len(t)*8)//2+8*j+dx]=fg
-label('DOMINE A CIDADE!',31,90,204,24,40,4)
-for x in [0,96]:label('TECLE START',x,239,88,9,191,0)
+label(art['Subtítulo'],31,90,204,24,40,4)
+for x in [0,96]:label(art['Iniciar'],x,239,88,9,191,0)
 # Usa apenas os seis setores ja reservados. Ajusta o tamanho ISO em ambas as ordens.
 iso=read(22277,2048)
 p=iso.index(b'MSG00.OBJ;1')-33
@@ -116,7 +122,7 @@ struct.pack_into('>I',directory,p%2048+14,limit)
 files['dir']=(22277+sector,2048)
 files['/DAT/MSG00.OBJ']=(22280,limit)
 vacancy,base2=texture('KYOU')
-label('VAGA',53,149,38,16,6,199,vacancy,base2)
+label(art['Contratação'],53,149,38,16,6,199,vacancy,base2)
 
 # Teclado: limites da janela de caracteres e dos controles direcionais
 assert struct.unpack_from('<6H',a,4892)==(63,142,143,222,0,60)

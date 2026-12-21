@@ -7,3 +7,5 @@ Edicoes/
 *.zip
 *.7z
 __pycache__/
+
+Backups/
