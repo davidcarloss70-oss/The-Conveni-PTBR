@@ -1,0 +1,9 @@
+ROM/
+Edicoes/
+*.bin
+*.cue
+*.iso
+*.chd
+*.zip
+*.7z
+__pycache__/
