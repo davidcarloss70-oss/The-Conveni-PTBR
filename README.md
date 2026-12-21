@@ -16,12 +16,25 @@ Tradução experimental do primeiro The Conveni para PlayStation, edição japon
 
 Com Python 3.11, coloque o BIN e o CUE originais, com o mesmo nome base, em ROM e execute `python Ferramentas/compilar.py`. A saída fica em Edicoes e o patch em Patches. O compilador recalcula EDC/ECC e verifica se a aplicação do patch reconstrói a edição byte por byte.
 
-As entradas de Textos/mensagens.json usam o índice da tabela. Textos/menus.json usa deslocamentos em bytes do executável. Preserve os comandos entre chaves e as quebras de linha marcadas com |. A fonte usa maiúsculas. A tabela passou de 10.716 para 12.288 bytes nos seis setores originais. A edição ocupa 11.242 bytes.
+As entradas de Textos/mensagens.json usam o índice da tabela. Textos/menus.json usa deslocamentos em bytes do executável. Preserve os comandos entre chaves e as quebras de linha marcadas com |. A fonte usa maiúsculas. A tabela passou de 10.716 para 12.288 bytes nos seis setores originais. A edição ocupa 11.234 bytes.
 
 ## Cobertura e testes
 
-Há 462 entradas editadas entre 502 registros da tabela, incluindo nomes, e 159 trechos do executável. O restante da tabela inclui controles, números, símbolos e dois registros japoneses sem terminador próprio. Essa contagem não mede a porcentagem do jogo traduzida.
+Há 462 entradas editadas entre 502 registros da tabela, incluindo nomes, e 171 trechos do executável. O restante da tabela inclui controles, números, símbolos e dois registros japoneses sem terminador próprio. Essa contagem não mede a porcentagem do jogo traduzida.
 
 No PCSX ReARMed, testamos o início, a escolha do mapa, a compra do terreno, as licenças, o interior, os horários, os preços, a contratação, a reposição e o retorno à cidade. Também testamos Carregar sem cartão. Veja as [capturas](Testes).
 
-O logotipo, o teclado de kana e parte das artes permanecem em japonês. Os nomes e as abreviações ainda precisam de revisão. A fonte reaproveita posições de ideogramas, o que pode afetar textos japoneses residuais. Ainda faltam testes de eventos raros, fins de partida, gravação e leitura com cartão e campanhas completas.
+
+## Teclado, eventos e salvamento
+
+Use L1 e R1 para alternar entre letras, acentos e números/símbolos. Use o direcional para escolher um caractere, círculo para inseri-lo, X para apagar e Start para confirmar. O título e a tela de falência receberam novas letras. O menu de gestão é aberto com quadrado.
+
+![Teclado](Testes/teclado.png) ![Loja recarregada](Testes/retorno.png)
+
+No PCSX ReARMed, com cartão virtual separado no slot 1 em modo Libretro, gravamos a loja, reiniciamos o emulador e carregamos pelo menu. Conferimos o nome com acento e o saldo. Não substitua seus próprios cartões por arquivos de teste. Evite carregar estados de emulação de edições anteriores.
+
+Na simulação, avançamos o relógio em memória para verificar o festival, as dicas e o relatório mensal. Testamos falência com saldo negativo simulado. Acionamos em memória as cenas de sede estadual, dez lojas e cinco estrelas para revisar a exibição. Essas alterações de teste não integram o patch. As capturas dos finais mostram o saldo artificial. Não houve campanha completa nem verificação de todos os requisitos de vitória.
+
+![Relatório](Testes/relatorio.png) ![Festa](Testes/festa.png)
+
+Ainda há abreviações, nomes romanizados e possíveis textos japoneses em gráficos e eventos raros. A fonte reutiliza posições de ideogramas. Saves de outras traduções ou da versão japonesa ainda não foram validados.

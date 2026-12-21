@@ -26,7 +26,7 @@ assert hashlib.sha256(src.read_bytes()).hexdigest()=='8d8eda789c5a2fe892a4722719
 ptr=list(struct.unpack_from('<502I',m))+[len(m)]
 codes={v:k for k,v in enumerate('0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ')}
 codes.update({'¥':36,'%':37,'.':38,'[':48,']':49,'+':60,' ':61,'?':45,'-':46,'/':41,':':43,'*':651,'|':16386,'!':40})
-accent=dict(zip('ÇÕÁÉÍÓÃÚÊÔÀ',[636,637,649,638,641,642,643,644,646,647,648]))
+accent=dict(zip('ÁÀÂÃÇÉÊÍÓÔÕÚ',range(636,648)))
 codes.update(accent)
 import re
 def encode(t):
@@ -53,11 +53,25 @@ limit=6*2048
 assert len(out)<=limit
 out.extend(bytes(limit-len(out)))
 exe=bytearray(a)
+# Reorganiza os 6 menus contíguos dentro do bloco original.
+tail=565364
+refs={565364:329572,565400:331440,565432:332892,565476:339864,565532:335836,565556:336408}
 for k,t in json.loads((r/'Textos/menus.json').read_text('utf8')).items():
  i=int(k)
  end=a.index(b'\xff@',i)
  b=encode(t)
- assert len(b)<=end-i and t.count('|')==sum(x==16386 for x, in struct.iter_unpack('<H',a[i:end])),k
+ assert t.count('|')==sum(x==16386 for x, in struct.iter_unpack('<H',a[i:end])),k
+ if i in refs:
+  pos=refs[i]
+  assert a[pos-4:pos]==bytes.fromhex('0a80063c')
+  assert a[pos:pos+4]==struct.pack('<HH',(i+0xf800)&65535,0x24c6)
+  i=tail
+  tail+=len(b)+2
+  assert tail<=565592
+  address=i+0x8000f800
+  struct.pack_into('<H',exe,pos-4,((address+32768)>>16)&65535)
+  struct.pack_into('<H',exe,pos,address&65535)
+ else:assert len(b)<=end-i,k
  exe[i:i+len(b)+2]=b+b'\xff@'
 # Fonte 4 bpp, 21 colunas por textura
 def texture(name):
@@ -71,7 +85,7 @@ def glyph(c):
  y=n//21*16
  return [font[start+(y+j)*128+x:start+(y+j)*128+x+6] for j in range(16)]
 for c,n in accent.items():
- tile=glyph(dict(zip('ÇÕÁÉÍÓÃÚÊÔÀ','COAEIOAUEOA'))[c])
+ tile=glyph(dict(zip('ÁÀÂÃÇÉÊÍÓÔÕÚ','AAAACEEIOOOU'))[c])
  marks=['   ##','  ## '] if c in 'ÁÉÍÓÚ' else [' ##  ','  ## '] if c=='À' else ['  ##  #',' #  ## '] if c in 'ÃÕ' else ['   #   ','  # #  '] if c!='Ç' else ['   #','  ##']
  for y,row in enumerate(marks,13 if c=='Ç' else 2):
   for x,pixel in enumerate(row):
@@ -103,6 +117,49 @@ files['dir']=(22277+sector,2048)
 files['/DAT/MSG00.OBJ']=(22280,limit)
 vacancy,base2=texture('KYOU')
 label('VAGA',53,149,38,16,6,199,vacancy,base2)
+
+# Teclado: limites da janela de caracteres e dos controles direcionais
+assert struct.unpack_from('<6H',a,4892)==(63,142,143,222,0,60)
+struct.pack_into('<6H',exe,4892,10,35,636,647,0,61)
+for pos,old,new in [(307600,63,10),(307608,63,10),(307616,143,636),
+ (308852,142,35),(308864,63,10),(308924,222,647),(308936,143,636),
+ (308996,60,61),(309152,63,10),(309164,142,35),(309224,143,636),
+ (309236,222,647),(309308,60,61)]:
+ assert struct.unpack_from('<H',a,pos)[0]==old
+ struct.pack_into('<H',exe,pos,new)
+# Letreiro com contorno e sombra na paleta original
+for y in range(44,85):
+ pos=base+y*256+9
+ title[pos:pos+238]=bytes([117])*238
+# Desenho das letras em uma grade de 5 por 7
+letters={'T':[31,4,4,4,4,4,4],'H':[17,17,17,31,17,17,17],
+'E':[31,16,16,30,16,16,31],'C':[15,16,16,16,16,16,15],
+'O':[14,17,17,17,17,17,14],'N':[17,25,25,21,19,19,17],
+'V':[17,17,17,17,17,10,4],'I':[31,4,4,4,4,4,31],
+'F':[31,16,16,30,16,16,16],'A':[14,17,17,31,17,17,17],
+'L':[16,16,16,16,16,16,31],' ':[0]*7}
+def banner(tex,ptr,txt,top,step,sy,colors):
+ ink=set()
+ for j,c in enumerate(txt):
+  for y,row in enumerate(letters[c]):
+   for x in range(5):
+    if row&(16>>x):
+     for v in range(sy):
+      for u in range(3):
+       ink.add((128-(len(txt)-1)*step//2-7+step*j+3*x+u,top+sy*y+v))
+ if txt=='FALENCIA':
+  for x in range(-5,6):
+   for dy in range(3):ink.add((128-step//2+x,top-9+abs(x)+dy))
+ for dx,dy,color,radius in [(2,3,colors[0],2),(0,0,colors[1],1),(0,0,0,0)]:
+  for x,y in ink:
+   for v in range(-radius,radius+1):
+    pos=ptr+(y+dy+v)*256+x+dx-radius
+    tex[pos:pos+2*radius+1]=bytes([color or colors[2 if y<top+3*sy else 3]])*(2*radius+1)
+banner(title,base,'THE CONVENI',50,21,4,(95,71,3,5))
+loss=bytearray(get('/TIM1/MISE006.TIM'))
+losspos=20+struct.unpack_from('<I',loss,8)[0]
+loss[losspos:]=bytes(len(loss)-losspos)
+banner(loss,losspos,'FALENCIA',53,19,5,(52,17,37,47))
 F={};B={};T={}
 for i in range(256):
  j=(i<<1)^(0x11d if i&128 else 0)
@@ -136,7 +193,7 @@ tmp=dest.with_suffix('.tmp')
 shutil.copyfile(src,tmp)
 changes=[]
 with tmp.open('r+b') as f:
- for key,out in [('/DAT/MSG00.OBJ',out),('/SLPS_007.82',exe),('dir',directory),('/TIM0/PSMOJI1.TIM',extra),('/TIM0/TITL0.TIM',title),('/TIM0/KYOU.TIM',vacancy)]:
+ for key,out in [('/DAT/MSG00.OBJ',out),('/SLPS_007.82',exe),('dir',directory),('/TIM0/PSMOJI1.TIM',extra),('/TIM0/TITL0.TIM',title),('/TIM0/KYOU.TIM',vacancy),('/TIM1/MISE006.TIM',loss)]:
   l,n=files[key]
   for i in range(0,n,2048):
    pos=(l+i//2048)*2352
