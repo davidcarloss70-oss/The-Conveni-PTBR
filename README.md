@@ -21,7 +21,7 @@ Baixe o projeto completo e extraia os arquivos. Abra **TheConveniTradutor.exe** 
 3. Use Ctrl+S para gravar. Cada arquivo alterado ganha uma cópia em Backups. Para restaurar uma versão anterior, feche o editor e copie o JSON desejado de Backups para Textos. O botão Reverter edição descarta o que ainda não foi salvo.
 4. Para gerar, coloque um único BIN original e seu CUE de mesmo nome na pasta ROM. Feche a imagem no emulador e clique em **Gerar e verificar BIN, CUE e PPF**. A geração substitui os arquivos de saída em Edicoes e Patches. O registro fica em Edicoes/compilacao.txt.
 
-São 462 mensagens, 171 trechos do executável e 3 textos gráficos. A seção gráfica permite editar o subtítulo, a chamada para iniciar e a placa de vaga. O logotipo e a arte da falência continuam definidos no compilador. A validação de espaço considera textos repetidos e os seis menus compartilhados. Confirme o resultado na tela do jogo.
+São 462 mensagens, 172 trechos do executável e 3 textos gráficos. A seção gráfica permite editar o subtítulo, a chamada para iniciar e a placa de vaga. O logotipo e a arte da falência continuam definidos no compilador. A validação de espaço considera textos repetidos e os seis menus compartilhados. Confirme o resultado na tela do jogo.
 
 ## Como recompilar
 
@@ -31,7 +31,7 @@ As entradas de Textos/mensagens.json usam o índice da tabela. Textos/menus.json
 
 ## Cobertura e testes
 
-Há 462 entradas editadas entre 502 registros da tabela, incluindo nomes, e 171 trechos do executável. O restante da tabela inclui controles, números, símbolos e dois registros japoneses sem terminador próprio. Essa contagem não mede a porcentagem do jogo traduzida.
+Há 462 entradas editadas entre 502 registros da tabela, incluindo nomes, e 172 trechos do executável. O restante da tabela inclui controles, números, símbolos e dois registros japoneses sem terminador próprio. Essa contagem não mede a porcentagem do jogo traduzida.
 
 No PCSX ReARMed, testamos o início, a escolha do mapa, a compra do terreno, as licenças, o interior, os horários, os preços, a contratação, a reposição e o retorno à cidade. Também testamos Carregar sem cartão. Veja as [capturas](Testes).
 
@@ -49,3 +49,5 @@ Na simulação, avançamos o relógio em memória para verificar o festival, as 
 ![Relatório](Testes/relatorio.png) ![Festa](Testes/festa.png)
 
 Ainda há abreviações, nomes romanizados e possíveis textos japoneses em gráficos e eventos raros. A fonte reutiliza posições de ideogramas. Saves de outras traduções ou da versão japonesa ainda não foram validados.
+
+Na tela de licenças, PED. indica que o pedido já foi feito. A [captura](Testes/licencas.png) usa uma simulação temporária dos três pedidos em memória.
