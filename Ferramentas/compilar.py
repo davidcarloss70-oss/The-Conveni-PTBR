@@ -166,6 +166,48 @@ loss=bytearray(get('/TIM1/MISE006.TIM'))
 losspos=20+struct.unpack_from('<I',loss,8)[0]
 loss[losspos:]=bytes(len(loss)-losspos)
 banner(loss,losspos,'FALENCIA',53,19,5,(52,17,37,47))
+# Glifos que sobram em japonês: unidades de dinheiro e número da loja.
+def redraw(n,rows,sheet,base_):
+ x=n%21*6
+ for y in range(16):
+  pos_=base_+(n//21*16+y)*128+x
+  line=rows[y] if y<len(rows) else ''
+  sheet[pos_:pos_+6]=bytes((4 if line[i:i+1]=='#' else 0)|(4 if line[i+1:i+2]=='#' else 0)<<4 for i in range(0,12,2))
+def small(text,top=6):
+ tiny={'0':['###','# #','# #','# #','###'],'k':['#  ','# #','## ','## ','# #'],'m':['   ','###','###','# #','# #'],
+  'L':['#  ','#  ','#  ','#  ','###'],'J':['  #','  #','  #','# #',' # ']}
+ return ['']*top+[' '.join(tiny[c][y] for c in text) for y in range(5)]
+redraw(410-336,small('0k'),extra,offset)
+redraw(411-336,small('00m'),extra,offset)
+extra_yen=[font[start+(36//21*16+y)*128+36%21*6:][:6] for y in range(16)]
+for y in range(16):
+ pos_=offset+((558-336)//21*16+y)*128+(558-336)%21*6
+ extra[pos_:pos_+6]=extra_yen[y]
+redraw(257,small('L'),font,start)
+redraw(238,small('J'),font,start)
+# Fundo das telas: o nome em letras latinas, repetível nas quatro bordas.
+pattern={'C':['.###','#...','#...','#...','#...','#...','.###'],'O':['.##.','#..#','#..#','#..#','#..#','#..#','.##.'],
+ 'N':['#..#','##.#','##.#','#.##','#.##','#..#','#..#'],'V':['#..#','#..#','#..#','#..#','#..#','.##.','.##.'],
+ 'E':['####','#...','#...','###.','#...','#...','####'],'I':['###.','.#..','.#..','.#..','.#..','.#..','###.']}
+for y in range(64):vacancy[base2+(72+y)*256:base2+(72+y)*256+64]=bytes([44])*64
+for color,shift in ((39,30),(43,62)):
+ for j,c in enumerate('CONVENI'):
+  for y,row in enumerate(pattern[c]):
+   for x,on in enumerate(row):
+    if on!='#':continue
+    for u in range(2):
+     for v in range(2):
+      px_=1+j*9+x*2+u
+      py_=(shift+y*2+v-px_//2)%64
+      vacancy[base2+(72+py_)*256+px_]=color
+# Dirigível e faixa da tela de publicidade.
+ad,base3=texture('PS_CM1')
+blimp=['#...###..##..#.','#...#.#...#.#.#','#...#.#...#.###','###.###.##..#.#']
+for y,(back,ink) in enumerate(((202,203),(202,203),(202,203),(202,203)),10):
+ ad[base3+y*256+8:base3+y*256+25]=bytes([back])*17
+ for x,on in enumerate(blimp[y-10]):
+  if on=='#':ad[base3+y*256+9+x]=ink
+label('COMPRE NA',57,5,96,14,203,36,ad,base3)
 F={};B={};T={}
 for i in range(256):
  j=(i<<1)^(0x11d if i&128 else 0)
@@ -199,7 +241,7 @@ tmp=dest.with_suffix('.tmp')
 shutil.copyfile(src,tmp)
 changes=[]
 with tmp.open('r+b') as f:
- for key,out in [('/DAT/MSG00.OBJ',out),('/SLPS_007.82',exe),('dir',directory),('/TIM0/PSMOJI1.TIM',extra),('/TIM0/TITL0.TIM',title),('/TIM0/KYOU.TIM',vacancy),('/TIM1/MISE006.TIM',loss)]:
+ for key,out in [('/DAT/MSG00.OBJ',out),('/SLPS_007.82',exe),('dir',directory),('/TIM0/PSMOJI1.TIM',extra),('/TIM0/TITL0.TIM',title),('/TIM0/KYOU.TIM',vacancy),('/TIM1/MISE006.TIM',loss),('/TIM0/PSMOJI0.TIM',font),('/TIM0/PS_CM1.TIM',ad)]:
   l,n=files[key]
   for i in range(0,n,2048):
    pos=(l+i//2048)*2352

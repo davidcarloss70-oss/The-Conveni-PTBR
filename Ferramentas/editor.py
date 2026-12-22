@@ -347,7 +347,7 @@ if __name__=='__main__':
         if '--teste' in sys.argv:
             root.withdraw()
             root.update()
-            assert len(app.keys)==636
+            assert len(app.keys)==639
             app.query.set('licenca')
             assert app.keys
             app.query.set('')
